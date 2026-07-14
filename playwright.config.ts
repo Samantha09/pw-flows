@@ -1,0 +1,65 @@
+import { defineConfig, devices } from '@playwright/test';
+import * as fs from 'fs';
+import * as path from 'path';
+
+function loadEnvFile(filePath: string) {
+    if (!fs.existsSync(filePath)) return;
+    const content = fs.readFileSync(filePath, 'utf-8');
+    for (const line of content.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eq = trimmed.indexOf('=');
+        if (eq <= 0) continue;
+        const key = trimmed.slice(0, eq).trim();
+        const value = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+        if (!(key in process.env)) {
+            process.env[key] = value;
+        }
+    }
+}
+
+loadEnvFile(path.resolve(__dirname, 'login.env'));
+
+const baseURL = (process.env.BASE_URL || 'https://YOUR_HOST_IP:YOUR_PORT').replace(/\/$/, '');
+
+export default defineConfig({
+    testDir: '.',
+    /** 单条用例总时长上限（原 120s） */
+    timeout: 60_000,
+    /** 断言等待（原 30s） */
+    expect: { timeout: 8_000 },
+    retries: 0,
+    workers: 1,
+    fullyParallel: false,
+    preserveOutput: 'never',
+    reporter: [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'report' }],
+        ['./reporting/reporter.ts'],
+    ],
+    use: {
+        baseURL,
+        /** click / fill 等操作等待（未配置时可能拖到 test timeout） */
+        actionTimeout: 10_000,
+        navigationTimeout: 30_000,
+        ignoreHTTPSErrors: process.env.IGNORE_HTTPS_ERRORS !== '0',
+        locale: 'zh-CN',
+        screenshot: 'off',
+        video: 'off',
+        trace: 'off',
+        extraHTTPHeaders: {
+            'Accept-Language': 'zh-CN',
+        },
+        /** 演示/调试慢放：SLOWMO=800 npx playwright test --headed 可看清每步操作 */
+        launchOptions: { slowMo: Number(process.env.SLOWMO || 0) },
+    },
+    projects: [
+        {
+            name: 'chromium',
+            use: {
+                ...devices['Desktop Chrome'],
+                channel: 'chrome',
+            },
+        },
+    ],
+});

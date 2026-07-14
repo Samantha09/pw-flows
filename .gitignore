@@ -1,0 +1,10 @@
+node_modules/
+report/
+test-results/
+reporting/output/
+_video/
+/.idea/
+.DS_Store
+login.env
+.auth.json
+.last-run.json
