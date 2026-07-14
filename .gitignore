@@ -8,3 +8,4 @@ _video/
 login.env
 .auth.json
 .last-run.json
+.zentao-auth.json

@@ -21,6 +21,8 @@ function loadEnvFile(filePath: string) {
 loadEnvFile(path.resolve(__dirname, 'login.env'));
 
 const baseURL = (process.env.BASE_URL || 'https://YOUR_HOST_IP:YOUR_PORT').replace(/\/$/, '');
+/** DEBUG=true 时打开可见浏览器，方便观察每步操作 */
+const debug = process.env.DEBUG === 'true';
 
 export default defineConfig({
     testDir: '.',
@@ -39,6 +41,8 @@ export default defineConfig({
     ],
     use: {
         baseURL,
+        /** DEBUG=true 时显示浏览器窗口 */
+        headless: !debug,
         /** click / fill 等操作等待（未配置时可能拖到 test timeout） */
         actionTimeout: 10_000,
         navigationTimeout: 30_000,

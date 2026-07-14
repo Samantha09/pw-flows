@@ -12,11 +12,9 @@
     "include": [
         "playwright*.config.ts",
         "fixtures.ts",
-        "data/**/*.ts",
-        "modules/**/*.ts",
-        "routes/**/*.ts",
-        "reporting/**/*.ts",
-        "utils/**/*.ts"
+        "maf/**/*.ts",
+        "zentao/**/*.ts",
+        "reporting/**/*.ts"
     ],
     "exclude": ["node_modules", "report", "test-results", "reporting/output", "_video"]
 }
