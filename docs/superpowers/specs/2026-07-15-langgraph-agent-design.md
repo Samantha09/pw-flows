@@ -218,7 +218,7 @@ Agent 本身也需要被验证：
 ### Phase 1：基础设施
 
 1. 安装依赖：`@langchain/langgraph`、`@langchain/core`、`zod`、Anthropic SDK。
-2. 创建 `maf/agent/` 目录：
+2. 创建 `agent/` 目录：
    - `state.ts`：全局状态类型
    - `llm/`：LLM provider 抽象 + Claude 实现
    - `tools/`：Tool Registry + ops/page 工具化
@@ -285,7 +285,7 @@ Agent 本身也需要被验证：
 ## 9. 产物目录（建议）
 
 ```
-maf/agent/
+agent/
 ├── index.ts                 # 入口：接受 goal + env，启动 LangGraph
 ├── state.ts                 # AgentState 类型
 ├── graph.ts                 # LangGraph 状态机组装
