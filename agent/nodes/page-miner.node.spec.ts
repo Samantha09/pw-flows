@@ -33,7 +33,9 @@ export class UnknownPage {
   constructor(private readonly page: any) {}
 }
 \`\`\``);
-    const result = await pageMinerNode(baseState(tmp), { page, llm, outputRoot: tmp });
+    const result = await pageMinerNode(baseState(tmp), {
+        configurable: { page, llm, outputRoot: tmp },
+    } as any);
     expect(result.sitemap?.[0].hasPageEntity).toBe(true);
     expect(result.generatedPages).toHaveLength(1);
     const written = fs.readFileSync(path.join(tmp, result.generatedPages![0].filePath), 'utf-8');

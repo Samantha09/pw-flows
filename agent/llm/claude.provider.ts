@@ -37,7 +37,7 @@ export class ClaudeProvider implements LLMProvider {
             model: this.model,
             max_tokens: options?.maxTokens ?? 4096,
             temperature: options?.temperature ?? 0,
-            tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })),
+            tools: tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema as Anthropic.Messages.Tool['input_schema'] })),
             messages: messages.map((m) => ({ role: m.role, content: m.content })),
         });
         return response.content
