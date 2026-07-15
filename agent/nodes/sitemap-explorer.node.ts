@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { RunnableConfig } from '@langchain/core/runnables';
 import { ensureLoggedIn } from '../../maf/modules/_shared/auth';
 import type { AgentState, PageCatalogEntry, PageInfo } from '../state';
 
@@ -42,12 +43,14 @@ export function buildSitemap(links: SitemapLink[], catalog: PageCatalogEntry[]):
 
 export async function sitemapExplorerNode(
     state: AgentState,
-    config: { page: Page }
+    config?: RunnableConfig
 ): Promise<Partial<AgentState>> {
-    await ensureLoggedIn(config.page);
-    await config.page.goto(state.env.baseUrl);
-    await config.page.waitForLoadState('networkidle').catch(() => undefined);
-    const links = await extractSitemapLinks(config.page);
+    const page = config?.configurable?.page as Page | undefined;
+    if (!page) throw new Error('page not provided in RunnableConfig.configurable');
+    await ensureLoggedIn(page);
+    await page.goto(state.env.baseUrl);
+    await page.waitForLoadState('networkidle').catch(() => undefined);
+    const links = await extractSitemapLinks(page);
     const sitemap = buildSitemap(links, state.availablePages);
     return { sitemap };
 }

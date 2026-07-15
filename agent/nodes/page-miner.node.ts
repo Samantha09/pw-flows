@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { RunnableConfig } from '@langchain/core/runnables';
 import type { LLMProvider } from '../llm/provider';
 import type { AgentState, GeneratedFile } from '../state';
 import { extractDomInfo } from '../utils/dom-extractor';
@@ -36,18 +37,23 @@ export interface PageMinerConfig {
 
 export async function pageMinerNode(
     state: AgentState,
-    config: PageMinerConfig
+    config?: RunnableConfig
 ): Promise<Partial<AgentState>> {
+    const page = config?.configurable?.page as Page | undefined;
+    const llm = config?.configurable?.llm as LLMProvider | undefined;
+    const outputRoot = config?.configurable?.outputRoot as string | undefined;
+    if (!page || !llm) throw new Error('page and llm must be provided in RunnableConfig.configurable');
+
     const target = state.sitemap.find((p) => !p.hasPageEntity);
     if (!target) {
         return {};
     }
 
-    await config.page.goto(target.url);
-    await config.page.waitForLoadState('networkidle').catch(() => undefined);
-    const dom = await extractDomInfo(config.page);
+    await page.goto(target.url);
+    await page.waitForLoadState('networkidle').catch(() => undefined);
+    const dom = await extractDomInfo(page);
     const prompt = buildPageMinerPrompt(dom);
-    const rawCode = await config.llm.chat([{ role: 'user', content: prompt }], { maxTokens: 4096 });
+    const rawCode = await llm.chat([{ role: 'user', content: prompt }], { maxTokens: 4096 });
 
     const className = toKebabCase(target.title)
         .split('-')
@@ -58,7 +64,7 @@ export async function pageMinerNode(
     const content = formatPageClass(rawCode, className);
     const generatedFile: GeneratedFile = { filePath, content };
 
-    writeGeneratedFile(generatedFile, { root: config.outputRoot });
+    writeGeneratedFile(generatedFile, { root: outputRoot });
 
     const updatedSitemap = state.sitemap.map((p) =>
         p.url === target.url ? { ...p, hasPageEntity: true } : p
