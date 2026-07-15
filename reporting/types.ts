@@ -3,8 +3,14 @@
 export interface ReportStep {
     title: string;
     duration: number;
+    /** 步骤开始时间戳（ms，用于命中记录归属） */
+    startTime: number;
+    /** 步骤结束时间戳（ms） */
+    endTime: number;
     status: 'passed' | 'failed' | 'skipped';
     error?: string;
+    /** 该步骤执行期间 stdout 中解析出的审计命中记录 */
+    hits: string[];
     steps: ReportStep[];
 }
 

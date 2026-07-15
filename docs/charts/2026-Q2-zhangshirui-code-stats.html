@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>示例用户名 2026 Q2 前后端代码统计</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: #ffffff;
+    color: #1f2937;
+    padding: 32px;
+  }
+  .figure {
+    width: 1600px;
+    height: 900px;
+    background: #ffffff;
+    position: relative;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #111827;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 24px;
+  }
+  .chart-title {
+    font-size: 15px;
+    font-weight: 600;
+    fill: #374151;
+  }
+  .axis-text {
+    font-size: 12px;
+    fill: #6b7280;
+  }
+  .bar-label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #1f2937;
+  }
+  .legend-text {
+    font-size: 13px;
+    fill: #4b5563;
+  }
+  .grid-line {
+    stroke: #e5e7eb;
+    stroke-width: 1;
+  }
+  .axis-line {
+    stroke: #d1d5db;
+    stroke-width: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="figure" id="figure">
+  <h1>示例用户名 2026 Q2 前后端代码统计</h1>
+  <div class="subtitle">统计周期：2026-04-01 ~ 2026-06-30 | 后端：app_audit | 前端：app-audit-frontend</div>
+  <svg id="chart" width="1600" height="820" viewBox="0 0 1600 820"></svg>
+</div>
+
+<script>
+const COLORS = {
+  backend: '#2a78d6',
+  frontend: '#1baf7a',
+  grid: '#e5e7eb',
+  text: '#6b7280',
+  textDark: '#1f2937',
+  typeColors: ['#2a78d6', '#1baf7a', '#eda100', '#008300', '#4a3aa7', '#e34948', '#e87ba4']
+};
+
+const fmt = (n) => n.toLocaleString('zh-CN');
+const fmtK = (n) => n >= 10000 ? (n / 10000).toFixed(1) + 'w' : n.toLocaleString('zh-CN');
+
+const data = {
+  backend: { name: '后端 (app_audit)', total: 474587, added: 90157, deleted: 42058, net: 48099 },
+  frontend: { name: '前端 (app-audit-frontend)', total: 260979, added: 12654, deleted: 3265, net: 9389 }
+};
+
+const commitTypes = [
+  { key: 'feat', label: 'feat', backend: 150, frontend: 91 },
+  { key: 'fix', label: 'fix', backend: 122, frontend: 30 },
+  { key: 'merge', label: 'Merge', backend: 87, frontend: 16 },
+  { key: 'refactor', label: 'refactor', backend: 53, frontend: 0 },
+  { key: 'docs', label: 'docs', backend: 10, frontend: 8 },
+  { key: 'build/style', label: 'build/style', backend: 2, frontend: 18 },
+  { key: 'other', label: '其他', backend: 43, frontend: 6 }
+];
+
+const svg = document.getElementById('chart');
+
+function createSvgEl(tag, attrs = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function textEl(x, y, content, cls, attrs = {}) {
+  const el = createSvgEl('text', { x, y, class: cls, ...attrs });
+  el.textContent = content;
+  return el;
+}
+
+// ========== Chart 2: 二季度代码变更 ==========
+const c2 = { x: 60, y: 60, w: 680, h: 600 };
+const maxChange = 100000;
+const yScale2 = c2.h / maxChange;
+const categories = [
+  { key: 'added', label: '新增行数' },
+  { key: 'deleted', label: '删除行数' },
+  { key: 'net', label: '净增行数' }
+];
+const groupW = 160;
+const barW2 = 60;
+const groupGap = 60;
+const startX2 = c2.x + (c2.w - categories.length * groupW - (categories.length - 1) * groupGap) / 2;
+
+svg.appendChild(textEl(c2.x + c2.w / 2, c2.y - 24, '二季度代码变更', 'chart-title', { 'text-anchor': 'middle' }));
+
+for (let i = 0; i <= 5; i++) {
+  const y = c2.y + c2.h - (i * maxChange / 5) * yScale2;
+  svg.appendChild(createSvgEl('line', { x1: c2.x, y1: y, x2: c2.x + c2.w, y2: y, class: 'grid-line' }));
+  svg.appendChild(textEl(c2.x - 8, y + 4, fmtK(i * maxChange / 5), 'axis-text', { 'text-anchor': 'end' }));
+}
+svg.appendChild(createSvgEl('line', { x1: c2.x, y1: c2.y + c2.h, x2: c2.x + c2.w, y2: c2.y + c2.h, class: 'axis-line' }));
+
+categories.forEach((cat, i) => {
+  const gx = startX2 + i * (groupW + groupGap);
+  const bh = data.backend[cat.key] * yScale2;
+  const fh = data.frontend[cat.key] * yScale2;
+  const by = c2.y + c2.h - bh;
+  const fy = c2.y + c2.h - fh;
+
+  svg.appendChild(createSvgEl('rect', { x: gx, y: by, width: barW2, height: bh, fill: COLORS.backend, rx: 4 }));
+  svg.appendChild(createSvgEl('rect', { x: gx + barW2 + 12, y: fy, width: barW2, height: fh, fill: COLORS.frontend, rx: 4 }));
+
+  svg.appendChild(textEl(gx + barW2 / 2, by - 6, fmt(data.backend[cat.key]), 'bar-label', { 'text-anchor': 'middle', fill: COLORS.backend }));
+  svg.appendChild(textEl(gx + barW2 + 12 + barW2 / 2, fy - 6, fmt(data.frontend[cat.key]), 'bar-label', { 'text-anchor': 'middle', fill: COLORS.frontend }));
+
+  svg.appendChild(textEl(gx + groupW / 2, c2.y + c2.h + 18, cat.label, 'axis-text', { 'text-anchor': 'middle', 'font-weight': '600' }));
+});
+
+// ========== Chart 3: 提交类型分布 ==========
+const c3 = { x: 820, y: 60, w: 720, h: 600 };
+const maxCommit = 160;
+const xScale = c3.w / maxCommit;
+const rowH = 58;
+const barH = 20;
+const startY3 = c3.y + 40;
+
+svg.appendChild(textEl(c3.x + c3.w / 2, c3.y - 24, '提交类型分布', 'chart-title', { 'text-anchor': 'middle' }));
+
+// grid lines
+for (let i = 0; i <= 4; i++) {
+  const x = c3.x + (i * maxCommit / 4) * xScale;
+  svg.appendChild(createSvgEl('line', { x1: x, y1: c3.y, x2: x, y2: c3.y + c3.h, class: 'grid-line' }));
+  svg.appendChild(textEl(x, c3.y - 8, fmt(i * maxCommit / 4), 'axis-text', { 'text-anchor': 'middle' }));
+}
+svg.appendChild(createSvgEl('line', { x1: c3.x, y1: c3.y + c3.h, x2: c3.x + c3.w, y2: c3.y + c3.h, class: 'axis-line' }));
+svg.appendChild(createSvgEl('line', { x1: c3.x, y1: c3.y, x2: c3.x, y2: c3.y + c3.h, class: 'axis-line' }));
+
+commitTypes.forEach((type, i) => {
+  const y = startY3 + i * rowH;
+  const color = COLORS.typeColors[i % COLORS.typeColors.length];
+
+  // backend bar
+  const bw = type.backend * xScale;
+  svg.appendChild(createSvgEl('rect', { x: c3.x, y, width: bw, height: barH, fill: COLORS.backend, rx: 3 }));
+  if (type.backend > 0) {
+    svg.appendChild(textEl(c3.x + bw + 6, y + 14, type.backend, 'bar-label', { 'font-size': '11px', fill: COLORS.backend }));
+  }
+
+  // frontend bar
+  const fw = type.frontend * xScale;
+  svg.appendChild(createSvgEl('rect', { x: c3.x, y: y + barH + 6, width: fw, height: barH, fill: COLORS.frontend, rx: 3 }));
+  if (type.frontend > 0) {
+    svg.appendChild(textEl(c3.x + fw + 6, y + barH + 20, type.frontend, 'bar-label', { 'font-size': '11px', fill: COLORS.frontend }));
+  }
+
+  // label
+  svg.appendChild(textEl(c3.x - 10, y + barH + 8, type.label, 'axis-text', { 'text-anchor': 'end', 'font-weight': '600', 'font-size': '12px' }));
+});
+
+// ========== Legend ==========
+const lx = 620, ly = 720;
+svg.appendChild(createSvgEl('rect', { x: lx, y: ly, width: 16, height: 16, fill: COLORS.backend, rx: 3 }));
+svg.appendChild(textEl(lx + 24, ly + 13, '后端 (app_audit)', 'legend-text'));
+svg.appendChild(createSvgEl('rect', { x: lx + 200, y: ly, width: 16, height: 16, fill: COLORS.frontend, rx: 3 }));
+svg.appendChild(textEl(lx + 224, ly + 13, '前端 (app-audit-frontend)', 'legend-text'));
+
+</script>
+</body>
+</html>

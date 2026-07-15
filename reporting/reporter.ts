@@ -55,7 +55,11 @@ class ReportingReporter implements Reporter {
     private stepStarts = new Map<TestStep, number>();
     /** testId → 当前已构建的步骤树节点栈对应关系：step 对象 → ReportStep */
     private stepNodes = new Map<TestStep, ReportStep>();
-    /** testId → stdout 缓冲 */
+    /** testId → 当前正在执行的 test.step 栈（用于把 stdout 归属到具体步骤） */
+    private stepStack = new Map<string, TestStep[]>();
+    /** step 对象 → stdout 缓冲 */
+    private stepStdout = new Map<TestStep, string>();
+    /** testId → stdout 缓冲（test 级兜底） */
     private stdoutBuf = new Map<string, string>();
     private outDir: string;
     private assetsDir: string;
@@ -71,6 +75,8 @@ class ReportingReporter implements Reporter {
         this.tests.clear();
         this.stepStarts.clear();
         this.stepNodes.clear();
+        this.stepStack.clear();
+        this.stepStdout.clear();
         this.stdoutBuf.clear();
     }
 
@@ -93,30 +99,68 @@ class ReportingReporter implements Reporter {
 
     onStepBegin(test: TestCase, _result: TestResult, step: TestStep) {
         if (step.category !== 'test.step') return;
-        this.stepStarts.set(step, Date.now());
-        const node: ReportStep = { title: step.title, duration: 0, status: 'passed', steps: [] };
+        const now = Date.now();
+        this.stepStarts.set(step, now);
+        const node: ReportStep = {
+            title: step.title,
+            duration: 0,
+            startTime: now,
+            endTime: now,
+            status: 'passed',
+            hits: [],
+            steps: [],
+        };
         this.stepNodes.set(step, node);
         const parentNode = step.parent ? this.stepNodes.get(step.parent) : undefined;
         const rt = this.tests.get(test.id);
         if (parentNode) parentNode.steps.push(node);
         else if (rt) rt.steps.push(node);
+
+        // 维护当前步骤栈，使 stdout 能归属到最内层步骤
+        const stack = this.stepStack.get(test.id) || [];
+        stack.push(step);
+        this.stepStack.set(test.id, stack);
     }
 
-    onStepEnd(_test: TestCase, _result: TestResult, step: TestStep) {
+    onStepEnd(test: TestCase, _result: TestResult, step: TestStep) {
         const start = this.stepStarts.get(step);
         const node = this.stepNodes.get(step);
         if (!start || !node) return;
-        node.duration = Date.now() - start;
+        const end = Date.now();
+        node.duration = end - start;
+        node.endTime = end;
         if (step.error) {
             node.status = 'failed';
             node.error = step.error.message;
         }
+
+        // 解析该步骤独占的 stdout 为命中记录
+        const out = this.stepStdout.get(step) || '';
+        node.hits = out
+            .split('\n')
+            .map((l) => l.trim())
+            .filter((l) => l && HIT_PATTERN.test(l));
+        this.stepStdout.delete(step);
+
+        // 从当前步骤栈移除
+        const stack = this.stepStack.get(test.id) || [];
+        const idx = stack.lastIndexOf(step);
+        if (idx >= 0) stack.splice(idx, 1);
     }
 
     onStdOut(chunk: string | Buffer, test?: TestCase) {
         if (!test) return;
+        const text = chunk.toString();
+        // test 级兜底
         const prev = this.stdoutBuf.get(test.id) || '';
-        this.stdoutBuf.set(test.id, prev + chunk.toString());
+        this.stdoutBuf.set(test.id, prev + text);
+        // 归属到当前最内层 test.step
+        const stack = this.stepStack.get(test.id) || [];
+        const currentStep = stack[stack.length - 1];
+        if (currentStep) {
+            const prevStep = this.stepStdout.get(currentStep) || '';
+            this.stepStdout.set(currentStep, prevStep + text);
+        }
     }
 
     onTestEnd(test: TestCase, result: TestResult) {
@@ -127,7 +171,7 @@ class ReportingReporter implements Reporter {
         rt.duration = result.duration;
         rt.errors = result.errors.map((e) => e.message || String(e));
 
-        // 命中记录：按行解析 stdout
+        // 命中记录：test 级保留全部命中；步骤级已各自收集
         const out = this.stdoutBuf.get(test.id) || '';
         rt.hits = out
             .split('\n')
@@ -153,13 +197,18 @@ class ReportingReporter implements Reporter {
             }
         }
 
-        // 清理 step 级缓存，避免跨用例串
+        // 清理 test 级缓存
         this.stdoutBuf.delete(test.id);
+        this.stepStack.delete(test.id);
     }
 
     async onEnd(_result: FullResult) {
         const end = Date.now();
         const tests = [...this.tests.values()];
+        if (tests.length === 0) {
+            console.log('[reporting] 未采集到用例，保留已有报告，避免覆盖');
+            return;
+        }
         const passed = tests.filter((t) => t.status === 'passed').length;
         const failed = tests.filter((t) => t.status === 'failed' || t.status === 'timedOut').length;
         const skipped = tests.filter((t) => t.status === 'skipped').length;

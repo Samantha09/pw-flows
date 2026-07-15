@@ -48,7 +48,7 @@ export default defineConfig({
         navigationTimeout: 30_000,
         ignoreHTTPSErrors: process.env.IGNORE_HTTPS_ERRORS !== '0',
         locale: 'zh-CN',
-        screenshot: 'off',
+        screenshot: 'on',
         video: 'off',
         trace: 'off',
         extraHTTPHeaders: {
