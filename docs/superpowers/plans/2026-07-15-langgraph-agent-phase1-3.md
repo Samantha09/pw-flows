@@ -23,7 +23,7 @@
 ## File Structure
 
 ```
-maf/agent/
+agent/
 ├── index.ts                        # public entry: runAgent(options)
 ├── state.ts                        # AgentState and sub-types
 ├── graph.ts                        # StateGraph assembly
@@ -53,7 +53,7 @@ maf/agent/
 
 **Files:**
 - Modify: `package.json` (via `npm install`)
-- Create directories: `maf/agent/llm`, `maf/agent/tools`, `maf/agent/nodes`, `maf/agent/utils`
+- Create directories: `agent/llm`, `agent/tools`, `agent/nodes`, `agent/utils`
 
 **Interfaces:**
 - Consumes: none
@@ -68,7 +68,7 @@ npm install -D @langchain/langgraph@^0.2.0 @langchain/core@^0.2.0 @anthropic-ai/
 - [ ] **Step 2: Create the Agent directory tree**
 
 ```bash
-mkdir -p maf/agent/llm maf/agent/tools maf/agent/nodes maf/agent/utils
+mkdir -p agent/llm agent/tools agent/nodes agent/utils
 ```
 
 - [ ] **Step 3: Verify TypeScript still compiles**
@@ -90,8 +90,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 2: Define AgentState types
 
 **Files:**
-- Create: `maf/agent/state.ts`
-- Test: `maf/agent/state.spec.ts`
+- Create: `agent/state.ts`
+- Test: `agent/state.spec.ts`
 
 **Interfaces:**
 - Consumes: none
@@ -99,10 +99,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing type/test**
 
-Create `maf/agent/state.spec.ts`:
+Create `agent/state.spec.ts`:
 
 ```ts
-import { test, expect } from '../../fixtures';
+import { test, expect } from '../fixtures';
 import type { AgentState, LoginEnv } from './state';
 
 test('AgentState can be constructed', () => {
@@ -133,11 +133,11 @@ test('AgentState can be constructed', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/state.spec.ts`
+Run: `npx playwright test agent/state.spec.ts`
 
 Expected: FAIL with `Cannot find module './state'`.
 
-- [ ] **Step 2: Implement `maf/agent/state.ts`**
+- [ ] **Step 2: Implement `agent/state.ts`**
 
 ```ts
 export interface LoginEnv {
@@ -217,14 +217,14 @@ export interface AgentState {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/state.spec.ts`
+Run: `npx playwright test agent/state.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/state.ts maf/agent/state.spec.ts
+git add agent/state.ts agent/state.spec.ts
 git commit -m "feat(agent): 定义 AgentState 类型"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -234,10 +234,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 3: LLM Provider abstraction + Claude + Mock
 
 **Files:**
-- Create: `maf/agent/llm/provider.ts`
-- Create: `maf/agent/llm/claude.provider.ts`
-- Create: `maf/agent/llm/mock.provider.ts`
-- Test: `maf/agent/llm/provider.spec.ts`
+- Create: `agent/llm/provider.ts`
+- Create: `agent/llm/claude.provider.ts`
+- Create: `agent/llm/mock.provider.ts`
+- Test: `agent/llm/provider.spec.ts`
 
 **Interfaces:**
 - Consumes: none
@@ -245,10 +245,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-Create `maf/agent/llm/provider.spec.ts`:
+Create `agent/llm/provider.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { MockLLMProvider } from './mock.provider';
 
 test('MockLLMProvider returns deterministic response', async () => {
@@ -258,13 +258,13 @@ test('MockLLMProvider returns deterministic response', async () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/llm/provider.spec.ts`
+Run: `npx playwright test agent/llm/provider.spec.ts`
 
 Expected: FAIL with module not found.
 
 - [ ] **Step 2: Implement the interface and providers**
 
-`maf/agent/llm/provider.ts`:
+`agent/llm/provider.ts`:
 
 ```ts
 export interface Message {
@@ -293,7 +293,7 @@ export interface LLMProvider {
 }
 ```
 
-`maf/agent/llm/claude.provider.ts`:
+`agent/llm/claude.provider.ts`:
 
 ```ts
 import Anthropic from '@anthropic-ai/sdk';
@@ -345,7 +345,7 @@ export class ClaudeProvider implements LLMProvider {
 }
 ```
 
-`maf/agent/llm/mock.provider.ts`:
+`agent/llm/mock.provider.ts`:
 
 ```ts
 import type { LLMProvider, Message, ToolCall } from './provider';
@@ -367,14 +367,14 @@ export class MockLLMProvider implements LLMProvider {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/llm/provider.spec.ts`
+Run: `npx playwright test agent/llm/provider.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/llm
+git add agent/llm
 git commit -m "feat(agent): 添加 LLM Provider 抽象及 Claude、Mock 实现"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -384,8 +384,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 4: Environment loader
 
 **Files:**
-- Create: `maf/agent/utils/env.ts`
-- Test: `maf/agent/utils/env.spec.ts`
+- Create: `agent/utils/env.ts`
+- Test: `agent/utils/env.spec.ts`
 
 **Interfaces:**
 - Consumes: none
@@ -393,10 +393,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-Create `maf/agent/utils/env.spec.ts`:
+Create `agent/utils/env.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -421,11 +421,11 @@ IGNORE_HTTPS_ERRORS=1
 });
 ```
 
-Run: `npx playwright test maf/agent/utils/env.spec.ts`
+Run: `npx playwright test agent/utils/env.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/utils/env.ts`**
+- [ ] **Step 2: Implement `agent/utils/env.ts`**
 
 ```ts
 import * as fs from 'fs';
@@ -458,14 +458,14 @@ export function loadLoginEnv(filePath: string): LoginEnv {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/utils/env.spec.ts`
+Run: `npx playwright test agent/utils/env.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/utils/env.ts maf/agent/utils/env.spec.ts
+git add agent/utils/env.ts agent/utils/env.spec.ts
 git commit -m "feat(agent): 解析 login.env 为 LoginEnv"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -475,10 +475,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 5: File writer and git snapshot utilities
 
 **Files:**
-- Create: `maf/agent/utils/file-writer.ts`
-- Create: `maf/agent/utils/git-snapshot.ts`
-- Test: `maf/agent/utils/file-writer.spec.ts`
-- Test: `maf/agent/utils/git-snapshot.spec.ts`
+- Create: `agent/utils/file-writer.ts`
+- Create: `agent/utils/git-snapshot.ts`
+- Test: `agent/utils/file-writer.spec.ts`
+- Test: `agent/utils/git-snapshot.spec.ts`
 
 **Interfaces:**
 - Consumes: `GeneratedFile`
@@ -486,10 +486,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write failing tests**
 
-`maf/agent/utils/file-writer.spec.ts`:
+`agent/utils/file-writer.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -506,10 +506,10 @@ test('writeGeneratedFile creates file under custom root', () => {
 });
 ```
 
-`maf/agent/utils/git-snapshot.spec.ts`:
+`agent/utils/git-snapshot.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -535,13 +535,13 @@ test('git snapshot restores workspace', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/utils/file-writer.spec.ts maf/agent/utils/git-snapshot.spec.ts`
+Run: `npx playwright test agent/utils/file-writer.spec.ts agent/utils/git-snapshot.spec.ts`
 
 Expected: FAIL.
 
 - [ ] **Step 2: Implement utilities**
 
-`maf/agent/utils/file-writer.ts`:
+`agent/utils/file-writer.ts`:
 
 ```ts
 import * as fs from 'fs';
@@ -556,7 +556,7 @@ export function writeGeneratedFile(file: GeneratedFile, options?: { root?: strin
 }
 ```
 
-`maf/agent/utils/git-snapshot.ts`:
+`agent/utils/git-snapshot.ts`:
 
 ```ts
 import { execSync } from 'child_process';
@@ -595,14 +595,14 @@ export function dropSnapshot(label: string) {
 
 - [ ] **Step 3: Run the tests**
 
-Run: `npx playwright test maf/agent/utils/file-writer.spec.ts maf/agent/utils/git-snapshot.spec.ts`
+Run: `npx playwright test agent/utils/file-writer.spec.ts agent/utils/git-snapshot.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/utils/file-writer.ts maf/agent/utils/git-snapshot.ts maf/agent/utils/*.spec.ts
+git add agent/utils/file-writer.ts agent/utils/git-snapshot.ts agent/utils/*.spec.ts
 git commit -m "feat(agent): 添加文件写入与 git 快照工具"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -612,8 +612,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 6: DOM Extractor
 
 **Files:**
-- Create: `maf/agent/utils/dom-extractor.ts`
-- Test: `maf/agent/utils/dom-extractor.spec.ts`
+- Create: `agent/utils/dom-extractor.ts`
+- Test: `agent/utils/dom-extractor.spec.ts`
 
 **Interfaces:**
 - Consumes: `Page`
@@ -621,10 +621,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/utils/dom-extractor.spec.ts`:
+`agent/utils/dom-extractor.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { extractDomInfo } from './dom-extractor';
 
 test('extractDomInfo captures interactive elements', async ({ page }) => {
@@ -643,11 +643,11 @@ test('extractDomInfo captures interactive elements', async ({ page }) => {
 });
 ```
 
-Run: `npx playwright test maf/agent/utils/dom-extractor.spec.ts`
+Run: `npx playwright test agent/utils/dom-extractor.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/utils/dom-extractor.ts`**
+- [ ] **Step 2: Implement `agent/utils/dom-extractor.ts`**
 
 ```ts
 import type { Page } from '@playwright/test';
@@ -742,14 +742,14 @@ export async function extractDomInfo(page: Page): Promise<DomInfo> {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/utils/dom-extractor.spec.ts`
+Run: `npx playwright test agent/utils/dom-extractor.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/utils/dom-extractor.ts maf/agent/utils/dom-extractor.spec.ts
+git add agent/utils/dom-extractor.ts agent/utils/dom-extractor.spec.ts
 git commit -m "feat(agent): 为 PageMiner 添加 DOM 提取器"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -759,8 +759,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 7: Prompt builders
 
 **Files:**
-- Create: `maf/agent/utils/prompts.ts`
-- Test: `maf/agent/utils/prompts.spec.ts`
+- Create: `agent/utils/prompts.ts`
+- Test: `agent/utils/prompts.spec.ts`
 
 **Interfaces:**
 - Consumes: `DomInfo`
@@ -768,10 +768,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/utils/prompts.spec.ts`:
+`agent/utils/prompts.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { buildPageMinerPrompt } from './prompts';
 
 test('buildPageMinerPrompt includes DOM JSON', () => {
@@ -785,11 +785,11 @@ test('buildPageMinerPrompt includes DOM JSON', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/utils/prompts.spec.ts`
+Run: `npx playwright test agent/utils/prompts.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/utils/prompts.ts`**
+- [ ] **Step 2: Implement `agent/utils/prompts.ts`**
 
 ```ts
 import type { DomInfo } from './dom-extractor';
@@ -817,14 +817,14 @@ ${JSON.stringify(dom, null, 2)}
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/utils/prompts.spec.ts`
+Run: `npx playwright test agent/utils/prompts.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/utils/prompts.ts maf/agent/utils/prompts.spec.ts
+git add agent/utils/prompts.ts agent/utils/prompts.spec.ts
 git commit -m "feat(agent): 添加 PageMiner 提示词构建器"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -834,8 +834,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 8: Tool Registry
 
 **Files:**
-- Create: `maf/agent/tools/registry.ts`
-- Test: `maf/agent/tools/registry.spec.ts`
+- Create: `agent/tools/registry.ts`
+- Test: `agent/tools/registry.spec.ts`
 
 **Interfaces:**
 - Consumes: `Page`, `AgentState`
@@ -843,10 +843,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/tools/registry.spec.ts`:
+`agent/tools/registry.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { z } from 'zod';
 import { registerTool, listTools, invokeTool } from './registry';
 
@@ -863,11 +863,11 @@ test('registry registers and invokes a tool', async ({ page }) => {
 });
 ```
 
-Run: `npx playwright test maf/agent/tools/registry.spec.ts`
+Run: `npx playwright test agent/tools/registry.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/tools/registry.ts`**
+- [ ] **Step 2: Implement `agent/tools/registry.ts`**
 
 ```ts
 import type { Page } from '@playwright/test';
@@ -912,14 +912,14 @@ export function clearTools() {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/tools/registry.spec.ts`
+Run: `npx playwright test agent/tools/registry.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/tools/registry.ts maf/agent/tools/registry.spec.ts
+git add agent/tools/registry.ts agent/tools/registry.spec.ts
 git commit -m "feat(agent): 添加类型化的 Tool Registry"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -929,8 +929,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 9: Toolize existing ops
 
 **Files:**
-- Create: `maf/agent/tools/ops.tools.ts`
-- Test: `maf/agent/tools/ops.tools.spec.ts`
+- Create: `agent/tools/ops.tools.ts`
+- Test: `agent/tools/ops.tools.spec.ts`
 
 **Interfaces:**
 - Consumes: existing ops from `maf/modules/*/*.ops.ts` and `maf/utils/send-traffic.ts`
@@ -938,10 +938,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/tools/ops.tools.spec.ts`:
+`agent/tools/ops.tools.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { registerOpsTools } from './ops.tools';
 import { listTools, clearTools } from './registry';
 
@@ -956,22 +956,22 @@ test('registerOpsTools registers known ops', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/tools/ops.tools.spec.ts`
+Run: `npx playwright test agent/tools/ops.tools.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/tools/ops.tools.ts`**
+- [ ] **Step 2: Implement `agent/tools/ops.tools.ts`**
 
 ```ts
 import { z } from 'zod';
-import * as appOps from '../../modules/application/app.ops';
-import * as templateOps from '../../modules/strategy-template/template.ops';
-import * as accessControlOps from '../../modules/access-control/access-control.ops';
-import * as basicProtectionOps from '../../modules/strategy-template/basic-protection.ops';
-import * as trafficOps from '../../modules/traffic/traffic.ops';
-import type { AccessControlRuleMock } from '../../data/strategy-template-access-control.mock';
-import type { BasicProtectionAction, BasicProtectionRiskName } from '../../data/basic-protection.mock';
-import type { TrafficConfig } from '../../utils/send-traffic';
+import * as appOps from '../maf/modules/application/app.ops';
+import * as templateOps from '../maf/modules/strategy-template/template.ops';
+import * as accessControlOps from '../maf/modules/access-control/access-control.ops';
+import * as basicProtectionOps from '../maf/modules/strategy-template/basic-protection.ops';
+import * as trafficOps from '../maf/modules/traffic/traffic.ops';
+import type { AccessControlRuleMock } from '../maf/data/strategy-template-access-control.mock';
+import type { BasicProtectionAction, BasicProtectionRiskName } from '../maf/data/basic-protection.mock';
+import type { TrafficConfig } from '../maf/utils/send-traffic';
 import { registerTool } from './registry';
 
 export function registerOpsTools() {
@@ -1214,14 +1214,14 @@ export function registerOpsTools() {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/tools/ops.tools.spec.ts`
+Run: `npx playwright test agent/tools/ops.tools.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/tools/ops.tools.ts maf/agent/tools/ops.tools.spec.ts
+git add agent/tools/ops.tools.ts agent/tools/ops.tools.spec.ts
 git commit -m "feat(agent): 将现有 ops 工具化供 LLM 调用"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -1231,8 +1231,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 10: Page catalog of known page entities
 
 **Files:**
-- Create: `maf/agent/tools/page-catalog.ts`
-- Test: `maf/agent/tools/page-catalog.spec.ts`
+- Create: `agent/tools/page-catalog.ts`
+- Test: `agent/tools/page-catalog.spec.ts`
 
 **Interfaces:**
 - Consumes: none
@@ -1240,10 +1240,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/tools/page-catalog.spec.ts`:
+`agent/tools/page-catalog.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { buildPageCatalog } from './page-catalog';
 
 test('buildPageCatalog includes login and LLM app pages', () => {
@@ -1254,11 +1254,11 @@ test('buildPageCatalog includes login and LLM app pages', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/tools/page-catalog.spec.ts`
+Run: `npx playwright test agent/tools/page-catalog.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/tools/page-catalog.ts`**
+- [ ] **Step 2: Implement `agent/tools/page-catalog.ts`**
 
 ```ts
 import type { PageCatalogEntry } from '../state';
@@ -1319,14 +1319,14 @@ export function buildPageCatalog(): PageCatalogEntry[] {
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/tools/page-catalog.spec.ts`
+Run: `npx playwright test agent/tools/page-catalog.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/tools/page-catalog.ts maf/agent/tools/page-catalog.spec.ts
+git add agent/tools/page-catalog.ts agent/tools/page-catalog.spec.ts
 git commit -m "feat(agent): 添加已知页面实体目录"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -1336,8 +1336,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 11: Supervisor node
 
 **Files:**
-- Create: `maf/agent/nodes/supervisor.node.ts`
-- Test: `maf/agent/nodes/supervisor.node.spec.ts`
+- Create: `agent/nodes/supervisor.node.ts`
+- Test: `agent/nodes/supervisor.node.spec.ts`
 
 **Interfaces:**
 - Consumes: `AgentState`
@@ -1345,10 +1345,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/nodes/supervisor.node.spec.ts`:
+`agent/nodes/supervisor.node.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { supervisorNode, supervisorRouter } from './supervisor.node';
 import type { AgentState } from '../state';
 
@@ -1389,11 +1389,11 @@ test('supervisor ends when all pages known', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/nodes/supervisor.node.spec.ts`
+Run: `npx playwright test agent/nodes/supervisor.node.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/nodes/supervisor.node.ts`**
+- [ ] **Step 2: Implement `agent/nodes/supervisor.node.ts`**
 
 ```ts
 import { END } from '@langchain/langgraph';
@@ -1421,14 +1421,14 @@ export function supervisorRouter(
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/nodes/supervisor.node.spec.ts`
+Run: `npx playwright test agent/nodes/supervisor.node.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/nodes/supervisor.node.ts maf/agent/nodes/supervisor.node.spec.ts
+git add agent/nodes/supervisor.node.ts agent/nodes/supervisor.node.spec.ts
 git commit -m "feat(agent): 添加 Supervisor 路由节点"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -1438,8 +1438,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 12: SitemapExplorer node
 
 **Files:**
-- Create: `maf/agent/nodes/sitemap-explorer.node.ts`
-- Test: `maf/agent/nodes/sitemap-explorer.node.spec.ts`
+- Create: `agent/nodes/sitemap-explorer.node.ts`
+- Test: `agent/nodes/sitemap-explorer.node.spec.ts`
 
 **Interfaces:**
 - Consumes: `AgentState`, `Page`, `PageCatalogEntry[]`
@@ -1447,10 +1447,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/nodes/sitemap-explorer.node.spec.ts`:
+`agent/nodes/sitemap-explorer.node.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import { extractSitemapLinks, buildSitemap } from './sitemap-explorer.node';
 
 test('extractSitemapLinks collects visible sidebar-like links', async ({ page }) => {
@@ -1481,15 +1481,15 @@ test('buildSitemap marks known pages by URL pattern', () => {
 });
 ```
 
-Run: `npx playwright test maf/agent/nodes/sitemap-explorer.node.spec.ts`
+Run: `npx playwright test agent/nodes/sitemap-explorer.node.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/nodes/sitemap-explorer.node.ts`**
+- [ ] **Step 2: Implement `agent/nodes/sitemap-explorer.node.ts`**
 
 ```ts
 import type { Page } from '@playwright/test';
-import { ensureLoggedIn } from '../../modules/_shared/auth';
+import { ensureLoggedIn } from '../maf/modules/_shared/auth';
 import type { AgentState, PageCatalogEntry, PageInfo } from '../state';
 
 export interface SitemapLink {
@@ -1545,14 +1545,14 @@ export async function sitemapExplorerNode(
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/nodes/sitemap-explorer.node.spec.ts`
+Run: `npx playwright test agent/nodes/sitemap-explorer.node.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/nodes/sitemap-explorer.node.ts maf/agent/nodes/sitemap-explorer.node.spec.ts
+git add agent/nodes/sitemap-explorer.node.ts agent/nodes/sitemap-explorer.node.spec.ts
 git commit -m "feat(agent): 添加 SitemapExplorer 节点"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -1562,8 +1562,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 13: PageMiner node
 
 **Files:**
-- Create: `maf/agent/nodes/page-miner.node.ts`
-- Test: `maf/agent/nodes/page-miner.node.spec.ts`
+- Create: `agent/nodes/page-miner.node.ts`
+- Test: `agent/nodes/page-miner.node.spec.ts`
 
 **Interfaces:**
 - Consumes: `AgentState`, `Page`, `LLMProvider`, output root
@@ -1571,10 +1571,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/nodes/page-miner.node.spec.ts`:
+`agent/nodes/page-miner.node.spec.ts`:
 
 ```ts
-import { test, expect } from '../../../fixtures';
+import { test, expect } from '../../fixtures';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -1613,11 +1613,11 @@ test('pageMinerNode generates a page file for the first unknown page', async ({ 
 });
 ```
 
-Run: `npx playwright test maf/agent/nodes/page-miner.node.spec.ts`
+Run: `npx playwright test agent/nodes/page-miner.node.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/nodes/page-miner.node.ts`**
+- [ ] **Step 2: Implement `agent/nodes/page-miner.node.ts`**
 
 ```ts
 import type { Page } from '@playwright/test';
@@ -1695,14 +1695,14 @@ export async function pageMinerNode(
 
 - [ ] **Step 3: Run the test**
 
-Run: `npx playwright test maf/agent/nodes/page-miner.node.spec.ts`
+Run: `npx playwright test agent/nodes/page-miner.node.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add maf/agent/nodes/page-miner.node.ts maf/agent/nodes/page-miner.node.spec.ts
+git add agent/nodes/page-miner.node.ts agent/nodes/page-miner.node.spec.ts
 git commit -m "feat(agent): 添加 PageMiner 节点，从 DOM 生成 .page.ts"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -1712,9 +1712,9 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ### Task 14: Graph assembly and entry point
 
 **Files:**
-- Create: `maf/agent/graph.ts`
-- Create: `maf/agent/index.ts`
-- Test: `maf/agent/graph.spec.ts`
+- Create: `agent/graph.ts`
+- Create: `agent/index.ts`
+- Test: `agent/graph.spec.ts`
 
 **Interfaces:**
 - Consumes: `AgentState`, nodes, `Page`, `LLMProvider`
@@ -1722,10 +1722,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] **Step 1: Write the failing test**
 
-`maf/agent/graph.spec.ts`:
+`agent/graph.spec.ts`:
 
 ```ts
-import { test, expect } from '../../fixtures';
+import { test, expect } from '../fixtures';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -1777,11 +1777,11 @@ test('agent graph explores one page and generates a page entity', async ({ page 
 });
 ```
 
-Run: `npx playwright test maf/agent/graph.spec.ts`
+Run: `npx playwright test agent/graph.spec.ts`
 
 Expected: FAIL.
 
-- [ ] **Step 2: Implement `maf/agent/graph.ts`**
+- [ ] **Step 2: Implement `agent/graph.ts`**
 
 ```ts
 import { END, StateGraph } from '@langchain/langgraph';
@@ -1827,7 +1827,7 @@ export function buildAgentGraph() {
 
 Note: `sitemapExplorerNode` and `pageMinerNode` receive `(state, config: RunnableConfig)`. Their internal `config.page` / `config.llm` / `config.outputRoot` come from `config.configurable`. Update the nodes to read from `config.configurable`.
 
-Adjust `maf/agent/nodes/sitemap-explorer.node.ts`:
+Adjust `agent/nodes/sitemap-explorer.node.ts`:
 
 ```ts
 import type { RunnableConfig } from '@langchain/core/runnables';
@@ -1847,7 +1847,7 @@ export async function sitemapExplorerNode(
 }
 ```
 
-Adjust `maf/agent/nodes/page-miner.node.ts`:
+Adjust `agent/nodes/page-miner.node.ts`:
 
 ```ts
 import type { RunnableConfig } from '@langchain/core/runnables';
@@ -1864,7 +1864,7 @@ export async function pageMinerNode(
 }
 ```
 
-- [ ] **Step 3: Implement `maf/agent/index.ts`**
+- [ ] **Step 3: Implement `agent/index.ts`**
 
 ```ts
 import type { Page } from '@playwright/test';
@@ -1924,14 +1924,14 @@ export async function runAgent(options: RunAgentOptions): Promise<AgentState> {
 
 - [ ] **Step 4: Run the test**
 
-Run: `npx playwright test maf/agent/graph.spec.ts`
+Run: `npx playwright test agent/graph.spec.ts`
 
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add maf/agent/graph.ts maf/agent/index.ts maf/agent/graph.spec.ts maf/agent/nodes/sitemap-explorer.node.ts maf/agent/nodes/page-miner.node.ts
+git add agent/graph.ts agent/index.ts agent/graph.spec.ts agent/nodes/sitemap-explorer.node.ts agent/nodes/page-miner.node.ts
 git commit -m "feat(agent): 组装 LangGraph 并提供 runAgent 入口"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
@@ -1942,7 +1942,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 **Files:**
 - Modify: none (verification only)
-- Test: all existing `maf/agent/**/*.spec.ts`
+- Test: all existing `agent/**/*.spec.ts`
 
 - [ ] **Step 1: Type-check the Agent code**
 
@@ -1964,7 +1964,7 @@ Expected: all PASS (or match previous baseline).
 
 - [ ] **Step 4: Optional real-app smoke (requires `login.env` and reachable app)**
 
-Create a one-off spec `maf/agent/smoke.spec.ts` (do not commit):
+Create a one-off spec `agent/smoke.spec.ts` (do not commit):
 
 ```ts
 import { test } from '../fixtures';
@@ -1981,7 +1981,7 @@ test('agent smoke against real app', async ({ page }) => {
 });
 ```
 
-Run: `npx playwright test maf/agent/smoke.spec.ts --workers=1 --reporter=list`
+Run: `npx playwright test agent/smoke.spec.ts --workers=1 --reporter=list`
 
 Expected: explores the app and writes files to `maf/modules/agent-generated/pages/`. Review generated files before committing.
 
