@@ -18,6 +18,7 @@
 - LLM provider defaults to Claude API via `ANTHROPIC_API_KEY`; model configurable via `AGENT_LLM_MODEL` (default `claude-3-5-sonnet-20241022`).
 - The Agent receives a ready Playwright `Page` instance; reuse the existing `sharedPage` fixture.
 - This plan covers **Phase 1-3 only** (infrastructure + toolization + exploration/PageMiner). Phase 4-7 (planner/coder/runner/debugger) will be planned separately after this lands.
+- **All commit messages must be written in Chinese**, ending with the standard `Co-Authored-By: Claude <noreply@anthropic.com>` line.
 
 ## File Structure
 
@@ -80,7 +81,7 @@ Expected: no errors.
 
 ```bash
 git add package.json package-lock.json maf/agent
-git commit -m "deps: add LangGraph, Anthropic SDK, zod for Agent"
+git commit -m "deps: 安装 LangGraph、Anthropic SDK、zod 等 Agent 依赖"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -224,7 +225,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/state.ts maf/agent/state.spec.ts
-git commit -m "feat(agent): define AgentState types"
+git commit -m "feat(agent): 定义 AgentState 类型"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -374,7 +375,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/llm
-git commit -m "feat(agent): add LLM provider abstraction with Claude and Mock implementations"
+git commit -m "feat(agent): 添加 LLM Provider 抽象及 Claude、Mock 实现"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -465,7 +466,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/utils/env.ts maf/agent/utils/env.spec.ts
-git commit -m "feat(agent): parse login.env into LoginEnv"
+git commit -m "feat(agent): 解析 login.env 为 LoginEnv"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -602,7 +603,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/utils/file-writer.ts maf/agent/utils/git-snapshot.ts maf/agent/utils/*.spec.ts
-git commit -m "feat(agent): add file writer and git snapshot utilities"
+git commit -m "feat(agent): 添加文件写入与 git 快照工具"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -749,7 +750,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/utils/dom-extractor.ts maf/agent/utils/dom-extractor.spec.ts
-git commit -m "feat(agent): add DOM extractor for PageMiner"
+git commit -m "feat(agent): 为 PageMiner 添加 DOM 提取器"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -824,7 +825,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/utils/prompts.ts maf/agent/utils/prompts.spec.ts
-git commit -m "feat(agent): add PageMiner prompt builder"
+git commit -m "feat(agent): 添加 PageMiner 提示词构建器"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -919,7 +920,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/tools/registry.ts maf/agent/tools/registry.spec.ts
-git commit -m "feat(agent): add typed Tool Registry"
+git commit -m "feat(agent): 添加类型化的 Tool Registry"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1221,7 +1222,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/tools/ops.tools.ts maf/agent/tools/ops.tools.spec.ts
-git commit -m "feat(agent): toolize existing ops for LLM use"
+git commit -m "feat(agent): 将现有 ops 工具化供 LLM 调用"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1326,7 +1327,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/tools/page-catalog.ts maf/agent/tools/page-catalog.spec.ts
-git commit -m "feat(agent): add catalog of known page entities"
+git commit -m "feat(agent): 添加已知页面实体目录"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1428,7 +1429,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/nodes/supervisor.node.ts maf/agent/nodes/supervisor.node.spec.ts
-git commit -m "feat(agent): add Supervisor routing node"
+git commit -m "feat(agent): 添加 Supervisor 路由节点"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1552,7 +1553,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/nodes/sitemap-explorer.node.ts maf/agent/nodes/sitemap-explorer.node.spec.ts
-git commit -m "feat(agent): add SitemapExplorer node"
+git commit -m "feat(agent): 添加 SitemapExplorer 节点"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1702,7 +1703,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/nodes/page-miner.node.ts maf/agent/nodes/page-miner.node.spec.ts
-git commit -m "feat(agent): add PageMiner node that writes .page.ts from DOM"
+git commit -m "feat(agent): 添加 PageMiner 节点，从 DOM 生成 .page.ts"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1931,7 +1932,7 @@ Expected: PASS.
 
 ```bash
 git add maf/agent/graph.ts maf/agent/index.ts maf/agent/graph.spec.ts maf/agent/nodes/sitemap-explorer.node.ts maf/agent/nodes/page-miner.node.ts
-git commit -m "feat(agent): assemble LangGraph and public runAgent entry"
+git commit -m "feat(agent): 组装 LangGraph 并提供 runAgent 入口"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
@@ -1988,7 +1989,7 @@ Expected: explores the app and writes files to `maf/modules/agent-generated/page
 
 ```bash
 git add docs/superpowers/plans/2026-07-15-langgraph-agent-phase1-3.md
-git commit -m "docs: add Phase 1-3 implementation plan for LangGraph Agent"
+git commit -m "docs: 提交 LangGraph Agent Phase 1-3 实施计划"
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
