@@ -9,3 +9,5 @@ login.env
 .auth.json
 .last-run.json
 .zentao-auth.json
+maf/config/.prepared-state.json
+maf/config/app-interfaces.json
