@@ -13,6 +13,7 @@
         "playwright*.config.ts",
         "fixtures.ts",
         "maf/**/*.ts",
+        "agent/**/*.ts",
         "zentao/**/*.ts",
         "reporting/**/*.ts"
     ],
