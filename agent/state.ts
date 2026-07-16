@@ -14,6 +14,14 @@ export interface PageInfo {
     title: string;
     url: string;
     hasPageEntity: boolean;
+    /** 页面所属菜单层级路径（中文展示名），用于按菜单组织生成的 page entity 目录 */
+    menuPath?: string[];
+    /** 页面所属菜单层级的英文标识，用于生成目录和类名 */
+    menuKeys?: string[];
+    /** 如果当前项是某个页面下的 Tab，记录父页面信息 */
+    parentUrl?: string;
+    parentTitle?: string;
+    isTab?: boolean;
 }
 
 export interface PageCatalogEntry {
@@ -74,4 +82,8 @@ export interface AgentState {
     currentPlan: TestPlan | null;
     pendingFixes: PendingFix[];
     finalReport: string;
+    /** 是否已执行过 Scout 批量侦察 */
+    scoutRun?: boolean;
+    /** url -> dom.json 文件路径映射 */
+    scoutData?: Record<string, string>;
 }

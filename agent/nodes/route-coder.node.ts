@@ -10,6 +10,7 @@ import type { LLMProvider } from '../llm/provider';
 import type { AgentState, GeneratedFile } from '../state';
 import { writeGeneratedFile } from '../utils/file-writer';
 import { buildRouteCoderPrompt, extractJson } from '../utils/prompts';
+import { AgentLogger } from '../utils/logger';
 
 const generatedCodeSchema = z.object({
     routeCode: z.string(),
@@ -83,6 +84,7 @@ function importPathFor(fromFile: string, targetFile: string): string {
 
 export async function routeCoderNode(state: AgentState, config?: RunnableConfig): Promise<Partial<AgentState>> {
     const llm = config?.configurable?.llm as LLMProvider | undefined;
+    const logger = (config?.configurable?.logger as AgentLogger | undefined) ?? new AgentLogger();
     if (!llm) {
         throw new Error('未在 RunnableConfig.configurable 中提供 llm');
     }
@@ -90,6 +92,7 @@ export async function routeCoderNode(state: AgentState, config?: RunnableConfig)
         throw new Error('currentPlan 为空，无法生成 route');
     }
 
+    logger.log(`RouteCoder：根据测试计划生成 route/spec`);
     const outputRoot = (config?.configurable?.outputRoot as string | undefined) ?? process.cwd();
     const routeName = routeNameFromGoal(state.goal);
     const baseFileName = toKebabCase(state.goal) || 'generated';
@@ -109,7 +112,7 @@ export async function routeCoderNode(state: AgentState, config?: RunnableConfig)
     };
 
     const prompt = buildRouteCoderPrompt(state, routeName, resources);
-    const raw = await llm.chat([{ role: 'user', content: prompt }], { maxTokens: 4096 });
+    const raw = await llm.chat([{ role: 'user', content: prompt }], { maxTokens: 8192 });
     const parsed = extractJson<unknown>(raw);
     const code = generatedCodeSchema.parse(parsed);
 
@@ -122,8 +125,10 @@ export async function routeCoderNode(state: AgentState, config?: RunnableConfig)
         content: code.specCode,
     };
 
-    writeGeneratedFile(routeFile, { root: outputRoot });
-    writeGeneratedFile(specFile, { root: outputRoot });
+    const routeFullPath = writeGeneratedFile(routeFile, { root: outputRoot });
+    const specFullPath = writeGeneratedFile(specFile, { root: outputRoot });
+    logger.log(`RouteCoder：已写入 ${routeFullPath}`);
+    logger.log(`RouteCoder：已写入 ${specFullPath}`);
 
     return {
         generatedRoutes: [...state.generatedRoutes, routeFile],

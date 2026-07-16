@@ -12,6 +12,7 @@ import { buildPageCatalog } from './tools/page-catalog';
 import { listTools, clearTools } from './tools/registry';
 import { registerOpsTools } from './tools/ops.tools';
 import { loadDotEnv, loadLoginEnv } from './utils/env';
+import { AgentLogger } from './utils/logger';
 import type { AgentState, LoginEnv, PageCatalogEntry } from './state';
 
 export interface RunAgentOptions {
@@ -20,7 +21,7 @@ export interface RunAgentOptions {
     env?: LoginEnv;
     page: Page;
     llm?: LLMProvider;
-    /** 默认 'claude'；也可通过环境变量 AGENT_LLM_PROVIDER 覆盖 */
+    /** 默认 'kimi'；也可通过环境变量 AGENT_LLM_PROVIDER 覆盖 */
     llmProvider?: 'claude' | 'kimi';
     maxIterations?: number;
     availablePages?: PageCatalogEntry[];
@@ -43,9 +44,13 @@ export async function runAgent(options: RunAgentOptions): Promise<AgentState> {
         throw new Error('必须提供 envPath 或 env 之一');
     }
     const llm = options.llm ?? createDefaultLLM(options.llmProvider);
+    const logger = new AgentLogger(options.outputRoot);
     clearTools();
     registerOpsTools();
     const availableOps = listTools().map((t) => ({ name: t.name, description: t.description }));
+
+    logger.log(`启动 Agent，目标：${options.goal}`);
+    logger.log(`LLM Provider：${llm instanceof KimiProvider ? 'Kimi' : 'Claude'}`);
 
     const initialState: AgentState = {
         goal: options.goal,
@@ -65,8 +70,20 @@ export async function runAgent(options: RunAgentOptions): Promise<AgentState> {
     };
 
     const graph = buildAgentGraph();
-    const finalState = await graph.invoke(initialState, {
-        configurable: { page: options.page, llm, outputRoot: options.outputRoot },
-    });
-    return finalState as AgentState;
+    const finalState = (await graph.invoke(initialState, {
+        configurable: { page: options.page, llm, outputRoot: options.outputRoot, logger },
+    })) as AgentState;
+
+    logger.log(`Agent 结束，迭代次数：${finalState.iteration}`);
+    logger.log(`生成页面：${finalState.generatedPages.length} 个`);
+    logger.log(`生成路线：${finalState.generatedRoutes.length} 个`);
+    logger.log(`生成用例：${finalState.generatedSpecs.length} 个`);
+    if (finalState.currentPlan) {
+        logger.log(`最终测试计划步骤数：${finalState.currentPlan.steps.length}`);
+    }
+    if (finalState.finalReport) {
+        logger.log(`最终报告：${finalState.finalReport}`);
+    }
+
+    return finalState;
 }

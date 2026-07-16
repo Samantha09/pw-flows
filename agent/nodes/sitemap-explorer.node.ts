@@ -1,20 +1,33 @@
 /**
  * SitemapExplorer 节点：登录后探索应用页面，输出页面地图。
- * 先尝试提取显式 \`<a href>\` 链接；若为空，则调用 LLM 从 DOM 中识别导航菜单。
+ * 优先从 sessionStorage 的应用菜单元数据中提取；回退到 <a href> 和 LLM。
  * 根据已知 page entity 目录标记每个页面是否已有对应 entity。
  */
 import type { Page } from '@playwright/test';
 import type { RunnableConfig } from '@langchain/core/runnables';
 import { z } from 'zod';
-import { ensureLoggedIn } from '../../maf/modules/_shared/auth';
-import type { AgentState, PageCatalogEntry, PageInfo } from '../state';
 import type { LLMProvider } from '../llm/provider';
+import type { AgentState, PageCatalogEntry, PageInfo } from '../state';
 import { extractDomInfo } from '../utils/dom-extractor';
 import { buildSitemapExplorerPrompt, extractJson } from '../utils/prompts';
+import { performLogin } from '../utils/login';
+import { AgentLogger } from '../utils/logger';
 
 export interface SitemapLink {
     text: string;
     href: string;
+    /** 菜单层级路径（中文展示名），空数组表示顶层菜单 */
+    menuPath?: string[];
+    /** 菜单层级的英文路由 key，用于生成目录和类名 */
+    menuKeys?: string[];
+}
+
+interface StoredMenuEntry {
+    menuName: string;
+    parentMenuNames?: string[];
+    parentMenus?: string[];
+    operable?: boolean;
+    viewable?: boolean;
 }
 
 const sitemapLinkSchema = z.object({
@@ -54,6 +67,29 @@ export async function extractSitemapLinksWithLLM(page: Page, llm: LLMProvider): 
     return items.map((item) => ({ text: item.title, href: item.url }));
 }
 
+/** 从 sessionStorage 的应用菜单映射中提取站点地图。 */
+export async function extractSitemapFromSessionStorage(page: Page): Promise<SitemapLink[]> {
+    const result = await page.evaluate(() => {
+        const raw = sessionStorage.getItem('_menusMap');
+        if (!raw) return null;
+        try {
+            const map = JSON.parse(raw) as Record<string, StoredMenuEntry>;
+            const base = window.location.origin + window.location.pathname.replace(/#.*/, '');
+            return Object.entries(map)
+                .filter(([, entry]) => entry.viewable !== false)
+                .map(([key, entry]) => ({
+                    text: entry.menuName || key,
+                    href: `${base}#/${key}`,
+                    menuPath: entry.parentMenuNames ?? [],
+                    menuKeys: entry.parentMenus ?? [],
+                }));
+        } catch {
+            return null;
+        }
+    });
+    return result ?? [];
+}
+
 export function buildSitemap(links: SitemapLink[], catalog: PageCatalogEntry[]): PageInfo[] {
     const seen = new Set<string>();
     const result: PageInfo[] = [];
@@ -61,7 +97,22 @@ export function buildSitemap(links: SitemapLink[], catalog: PageCatalogEntry[]):
         if (seen.has(link.href)) continue;
         seen.add(link.href);
         const known = catalog.some((c) => c.urlPattern && c.urlPattern.test(link.href));
-        result.push({ title: link.text, url: link.href, hasPageEntity: known });
+        const depth = link.menuPath?.length ?? 0;
+        const isTab = depth > 1;
+        const parentUrl = isTab
+            ? link.href.replace(/#\/[^#]*$/, `#/${link.menuKeys?.[link.menuKeys!.length - 1]}`)
+            : undefined;
+        const parentTitle = isTab ? link.menuPath?.[link.menuPath.length - 1] : undefined;
+        result.push({
+            title: link.text,
+            url: link.href,
+            hasPageEntity: known,
+            menuPath: link.menuPath,
+            menuKeys: link.menuKeys,
+            isTab,
+            parentUrl,
+            parentTitle,
+        });
     }
     return result;
 }
@@ -72,18 +123,49 @@ export async function sitemapExplorerNode(
 ): Promise<Partial<AgentState>> {
     const page = config?.configurable?.page as Page | undefined;
     const llm = config?.configurable?.llm as LLMProvider | undefined;
+    const logger = (config?.configurable?.logger as AgentLogger | undefined) ?? new AgentLogger();
     if (!page) throw new Error('page not provided in RunnableConfig.configurable');
     if (!llm) throw new Error('llm not provided in RunnableConfig.configurable');
 
-    await ensureLoggedIn(page);
+    logger.log(`SitemapExplorer：打开 ${state.env.baseUrl}`);
     await page.goto(state.env.baseUrl);
     await page.waitForLoadState('networkidle').catch(() => undefined);
+    await performLogin(page, state.env);
+    logger.log('SitemapExplorer：登录完成');
 
-    let links = await extractSitemapLinks(page);
+    // 登录成功后，如果页面仍停留在登录页（部分应用不会自动跳转），再尝试回到首页。
+    let currentUrl = page.url();
+    if (currentUrl.includes('/login') || currentUrl.includes('#/login')) {
+        const fallbacks = [state.env.baseUrl, `${state.env.baseUrl}/#/index`, `${state.env.baseUrl}/index.html`, `${state.env.baseUrl}/#/dashboard`, `${state.env.baseUrl}/#/home`];
+        for (const target of fallbacks) {
+            logger.log(`SitemapExplorer：尝试跳转到 ${target}`);
+            await page.goto(target);
+            await page.waitForLoadState('networkidle').catch(() => undefined);
+            currentUrl = page.url();
+            if (!currentUrl.includes('/login') && !currentUrl.includes('#/login')) {
+                break;
+            }
+        }
+    }
+
+    let links: SitemapLink[] = [];
+
+    // 优先读取应用自身保存在 sessionStorage 中的菜单映射，准确率最高。
+    links = await extractSitemapFromSessionStorage(page);
+    logger.log(`SitemapExplorer：从 sessionStorage 提取到 ${links.length} 个菜单项`);
+
     if (links.length === 0) {
+        links = await extractSitemapLinks(page);
+        logger.log(`SitemapExplorer：显式链接提取到 ${links.length} 个`);
+    }
+
+    if (links.length === 0) {
+        logger.log('SitemapExplorer：调用 LLM 识别导航菜单');
         links = await extractSitemapLinksWithLLM(page, llm);
+        logger.log(`SitemapExplorer：LLM 识别到 ${links.length} 个菜单项`);
     }
 
     const sitemap = buildSitemap(links, state.availablePages);
+    logger.log(`SitemapExplorer：生成站点地图，共 ${sitemap.length} 个页面（已知 ${sitemap.filter((p) => p.hasPageEntity).length} 个）`);
     return { sitemap };
 }

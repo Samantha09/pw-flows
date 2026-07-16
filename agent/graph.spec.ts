@@ -29,6 +29,7 @@ function makeState(tmp: string): AgentState {
         currentPlan: null,
         pendingFixes: [],
         finalReport: '',
+        scoutRun: true,
     };
 }
 

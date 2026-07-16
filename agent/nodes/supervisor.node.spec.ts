@@ -26,8 +26,15 @@ test('supervisor routes to SitemapExplorer when sitemap is empty', () => {
     expect(next).toBe('SitemapExplorer');
 });
 
-test('supervisor routes to PageMiner when unknown pages exist', () => {
+test('supervisor routes to ScoutRunner when unknown pages exist and not yet scouted', () => {
     const state = baseState();
+    state.sitemap = [{ title: 'U', url: '/u', hasPageEntity: false }];
+    expect(supervisorRouter(state)).toBe('ScoutRunner');
+});
+
+test('supervisor routes to PageMiner after scout run and unknown pages exist', () => {
+    const state = baseState();
+    state.scoutRun = true;
     state.sitemap = [{ title: 'U', url: '/u', hasPageEntity: false }];
     expect(supervisorRouter(state)).toBe('PageMiner');
 });

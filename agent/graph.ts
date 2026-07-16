@@ -9,6 +9,7 @@ import { pageMinerNode } from './nodes/page-miner.node';
 import { routeCoderNode } from './nodes/route-coder.node';
 import { sitemapExplorerNode } from './nodes/sitemap-explorer.node';
 import { supervisorNode, supervisorRouter } from './nodes/supervisor.node';
+import { scoutRunnerNode } from './nodes/scout-runner.node';
 import { testPlannerNode } from './nodes/test-planner.node';
 
 const agentStateChannels = {
@@ -26,23 +27,28 @@ const agentStateChannels = {
     currentPlan: { value: (x: AgentState['currentPlan'], y?: AgentState['currentPlan']) => y ?? x, default: () => null },
     pendingFixes: { value: (x: AgentState['pendingFixes'], y?: AgentState['pendingFixes']) => y ?? x, default: () => [] },
     finalReport: { value: (x: string, y?: string) => y ?? x, default: () => '' },
+    scoutRun: { value: (x: boolean | undefined, y?: boolean | undefined) => y ?? x, default: () => false },
+    scoutData: { value: (x: Record<string, string> | undefined, y?: Record<string, string> | undefined) => y ?? x, default: () => ({}) },
 };
 
 export function buildAgentGraph() {
     return new StateGraph<AgentState>({ channels: agentStateChannels })
         .addNode('Supervisor', supervisorNode)
         .addNode('SitemapExplorer', sitemapExplorerNode)
+        .addNode('ScoutRunner', scoutRunnerNode)
         .addNode('PageMiner', pageMinerNode)
         .addNode('TestPlanner', testPlannerNode)
         .addNode('RouteCoder', routeCoderNode)
         .addConditionalEdges('Supervisor', supervisorRouter, {
             SitemapExplorer: 'SitemapExplorer',
+            ScoutRunner: 'ScoutRunner',
             PageMiner: 'PageMiner',
             TestPlanner: 'TestPlanner',
             RouteCoder: 'RouteCoder',
             [END]: END,
         })
         .addEdge('SitemapExplorer', 'Supervisor')
+        .addEdge('ScoutRunner', 'Supervisor')
         .addEdge('PageMiner', 'Supervisor')
         .addEdge('TestPlanner', 'RouteCoder')
         .addEdge('RouteCoder', 'Supervisor')

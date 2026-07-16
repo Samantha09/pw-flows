@@ -13,6 +13,13 @@ export function buildPageMinerPrompt(dom: DomInfo): string {
 - 选择器优先级：id > data-testid > aria-label > role+文本 > class，避免使用 XPath。
 - 提供 \`expectLoaded()\` 方法，等待页面根定位器可见。
 - 只输出 markdown \`\`\`typescript 代码块内的 TypeScript 代码。
+- **只关注当前页面特有的内容区元素；不要包含全局侧边栏/导航菜单（DOM 中 \`isGlobalNav: true\` 的元素）**。
+- 如果 DOM 中提供了 \`tabs\` 数组，请为每个 Tab 生成独立的 getter/方法，使用 \`.ant-tabs-tabpane-active\` 作为当前激活面板的根，并为每个 Tab 下的按钮、输入框、表格、下拉框生成定位器。
+- 参考成熟 page entity 的风格：
+  - 用 \`pageRoot\` 定位页面根容器（如 \`.page-xxx\`）。
+  - 表格相关：\`appDataTable\`、\`tableBody\`、\`rowByName(name: string)\`、\`appCardByName(name: string)\`。
+  - 弹窗相关：\`addAppModal\`、\`modal\`、\`submitButton\`、\`deleteConfirmModal()\`。
+  - Tab 相关：\`tabApp\`、\`activeListPane()\`、\`activeFormPane(modal: Locator)\`。
 
 DOM 摘要（URL: ${dom.url}，标题: ${dom.title}）：
 \`\`\`json
