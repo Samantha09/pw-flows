@@ -1,3 +1,7 @@
+/**
+ * Claude API 实现的 LLM Provider。
+ * 默认读取环境变量 ANTHROPIC_API_KEY 和 AGENT_LLM_MODEL。
+ */
 import Anthropic from '@anthropic-ai/sdk';
 import type { LLMProvider, Message, Tool, ToolCall } from './provider';
 

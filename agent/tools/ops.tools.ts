@@ -1,3 +1,7 @@
+/**
+ * 把现有 maf 业务 ops 注册为 Agent 可调用的工具。
+ * 每个工具包含 zod schema，方便 LLM 结构化调用。
+ */
 import { z } from 'zod';
 import * as appOps from '../../maf/modules/application/app.ops';
 import * as templateOps from '../../maf/modules/strategy-template/template.ops';

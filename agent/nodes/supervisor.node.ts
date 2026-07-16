@@ -7,7 +7,7 @@ export function supervisorNode(state: AgentState): Partial<AgentState> {
 
 export function supervisorRouter(
     state: AgentState
-): 'SitemapExplorer' | 'PageMiner' | typeof END {
+): 'SitemapExplorer' | 'PageMiner' | 'TestPlanner' | 'RouteCoder' | typeof END {
     if (state.iteration > state.maxIterations) {
         return END;
     }
@@ -16,6 +16,12 @@ export function supervisorRouter(
     }
     if (state.sitemap.some((p) => !p.hasPageEntity)) {
         return 'PageMiner';
+    }
+    if (!state.currentPlan) {
+        return 'TestPlanner';
+    }
+    if (state.generatedRoutes.length === 0) {
+        return 'RouteCoder';
     }
     return END;
 }

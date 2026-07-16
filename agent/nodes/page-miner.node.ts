@@ -1,3 +1,7 @@
+/**
+ * PageMiner 节点：打开第一个未知页面，提取 DOM，调用 LLM 生成 TypeScript page entity。
+ * 生成的文件写入 outputRoot 下的 maf/modules/agent-generated/pages/。
+ */
 import type { Page } from '@playwright/test';
 import type { RunnableConfig } from '@langchain/core/runnables';
 import type { LLMProvider } from '../llm/provider';

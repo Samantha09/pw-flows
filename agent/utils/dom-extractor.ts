@@ -1,3 +1,7 @@
+/**
+ * DOM 提取器：在浏览器页面中收集可交互元素信息，供 PageMiner 生成 page entity。
+ * 只提取可见、可交互元素，并做去重和上限控制。
+ */
 import type { Page } from '@playwright/test';
 
 export interface DomElementInfo {

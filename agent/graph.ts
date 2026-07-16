@@ -1,8 +1,15 @@
+/**
+ * LangGraph 状态机组装。
+ * Supervisor 负责路由：空站点地图 → SitemapExplorer；未知页面 → PageMiner；
+ * 全部页面已知且无计划 → TestPlanner；有计划未生成代码 → RouteCoder。
+ */
 import { END, StateGraph } from '@langchain/langgraph';
 import type { AgentState } from './state';
 import { pageMinerNode } from './nodes/page-miner.node';
+import { routeCoderNode } from './nodes/route-coder.node';
 import { sitemapExplorerNode } from './nodes/sitemap-explorer.node';
 import { supervisorNode, supervisorRouter } from './nodes/supervisor.node';
+import { testPlannerNode } from './nodes/test-planner.node';
 
 const agentStateChannels = {
     goal: { value: (x: string, y?: string) => y ?? x },
@@ -26,13 +33,19 @@ export function buildAgentGraph() {
         .addNode('Supervisor', supervisorNode)
         .addNode('SitemapExplorer', sitemapExplorerNode)
         .addNode('PageMiner', pageMinerNode)
+        .addNode('TestPlanner', testPlannerNode)
+        .addNode('RouteCoder', routeCoderNode)
         .addConditionalEdges('Supervisor', supervisorRouter, {
             SitemapExplorer: 'SitemapExplorer',
             PageMiner: 'PageMiner',
+            TestPlanner: 'TestPlanner',
+            RouteCoder: 'RouteCoder',
             [END]: END,
         })
         .addEdge('SitemapExplorer', 'Supervisor')
         .addEdge('PageMiner', 'Supervisor')
+        .addEdge('TestPlanner', 'RouteCoder')
+        .addEdge('RouteCoder', 'Supervisor')
         .setEntryPoint('Supervisor')
         .compile();
 }

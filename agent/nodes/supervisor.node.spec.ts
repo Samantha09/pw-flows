@@ -35,5 +35,20 @@ test('supervisor routes to PageMiner when unknown pages exist', () => {
 test('supervisor ends when all pages known', () => {
     const state = baseState();
     state.sitemap = [{ title: 'K', url: '/k', hasPageEntity: true }];
+    expect(supervisorRouter(state)).toBe('TestPlanner');
+});
+
+test('supervisor routes to RouteCoder when plan exists but no routes generated', () => {
+    const state = baseState();
+    state.sitemap = [{ title: 'K', url: '/k', hasPageEntity: true }];
+    state.currentPlan = { steps: [] };
+    expect(supervisorRouter(state)).toBe('RouteCoder');
+});
+
+test('supervisor ends when routes have been generated', () => {
+    const state = baseState();
+    state.sitemap = [{ title: 'K', url: '/k', hasPageEntity: true }];
+    state.currentPlan = { steps: [] };
+    state.generatedRoutes = [{ filePath: 'x.route.ts', content: '' }];
     expect(supervisorRouter(state)).toBe('__end__');
 });

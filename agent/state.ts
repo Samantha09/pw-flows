@@ -1,3 +1,7 @@
+/**
+ * Agent 全局状态类型定义。
+ * 包含用户目标、登录环境、站点地图、可用资源、生成产物、测试计划等。
+ */
 export interface LoginEnv {
     baseUrl: string;
     testServiceUrl: string;

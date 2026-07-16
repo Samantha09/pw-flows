@@ -1,3 +1,6 @@
+/**
+ * Git 快照工具：在 Agent 自修复迭代前后 stash 工作区，便于回滚。
+ */
 import { execSync } from 'child_process';
 
 function snapshotLabel(label: string) {

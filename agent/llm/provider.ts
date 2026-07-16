@@ -1,3 +1,7 @@
+/**
+ * LLM Provider 抽象接口。
+ * chat 用于纯文本对话；chatWithTools 用于结构化工具调用。
+ */
 export interface Message {
     role: 'user' | 'assistant';
     content: string;

@@ -1,3 +1,7 @@
+/**
+ * 已知 page entity 目录。
+ * 手动维护已有人工编写的 page 类，供 Agent 在生成计划时复用。
+ */
 import type { PageCatalogEntry } from '../state';
 
 export function buildPageCatalog(): PageCatalogEntry[] {
