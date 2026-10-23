@@ -1,0 +1,38 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "Node16",
+        "moduleResolution": "Node16",
+        "strict": true,
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "types": [
+            "node"
+        ],
+        "noEmit": true,
+        "jsx": "react-jsx",
+        "lib": [
+            "ES2022",
+            "DOM",
+            "DOM.Iterable"
+        ]
+    },
+    "include": [
+        "playwright*.config.ts",
+        "fixtures.ts",
+        "maf/**/*.ts",
+        "agent/**/*.ts",
+        "zentao/**/*.ts",
+        "reporting/**/*.ts",
+        "demo-apps/**/*.ts",
+        "agent/**/*.tsx"
+    ],
+    "exclude": [
+        "node_modules",
+        "report",
+        "test-results",
+        "reporting/output",
+        "_video"
+    ]
+}

@@ -1,0 +1,33 @@
+{
+    "name": "pw-flows",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Playwright 流程驱动 E2E 框架：ops 单操作层 + routes 测试路线 + 自建单文件 HTML 报告",
+    "scripts": {
+        "test": "playwright test",
+        "test:headed": "playwright test --headed",
+        "test:video": "playwright test -c playwright.video.config.ts",
+        "report:open": "open reporting/output/index.html",
+        "install-browser": "playwright install chromium",
+        "agent": "tsx agent/cli.ts"
+    },
+    "devDependencies": {
+        "@langchain/anthropic": "^0.3.34",
+        "@langchain/core": "^0.3.80",
+        "@langchain/langgraph": "^0.2.74",
+        "@playwright/test": "^1.49.1",
+        "@types/node": "^25.9.1",
+        "@types/react": "^18.3.31",
+        "commander": "^12.0.0",
+        "ink": "^4.4.1",
+        "ink-testing-library": "^4.0.0",
+        "react": "^18.3.1",
+        "tsx": "^4.0.0",
+        "typescript": "^6.0.3",
+        "xlsx": "^0.18.5",
+        "zod": "^3.25.76"
+    },
+    "dependencies": {
+        "@langchain/langgraph-supervisor": "0.0.20"
+    }
+}

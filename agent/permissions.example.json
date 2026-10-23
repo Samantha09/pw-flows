@@ -1,0 +1,8 @@
+{
+    "$comment": "聊天 Agent 权限 allowlist（对标 Claude Code permissions.allow）。复制为 agent.permissions.json（团队共享）或 agent.permissions.local.json（个人，已 gitignore）。格式：精确工具名整工具放行；execute_script(<command 模式>) 仅对执行脚本的 command 生效，尾「 *」为前缀匹配，无「*」为精确匹配。复合命令（含 ; && || | 重定向 反引号 $( 换行）一律不享受前缀放行。只读操作已由内置集放行（read_file/git status/cat/ls/npx tsc 等），此处只加你需要的增量。",
+    "allow": [
+        "execute_script(git worktree list *)",
+        "execute_script(npx playwright show-report *)",
+        "reset_conversation"
+    ]
+}

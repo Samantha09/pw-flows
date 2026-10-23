@@ -1,0 +1,32 @@
+node_modules/
+.report/
+.test-results/
+reporting/output/
+_video/
+/.idea/
+.DS_Store
+login.env
+login*.env
+.auth.json
+.last-run.json
+.zentao-auth.json
+agent.env
+*.log
+agent-run.log
+agent/recorder/targets/
+docs/charts/
+docs/flowcharts/
+demo-apps/aisecgw-init-test/
+agent.permissions.local.json
+.agent-output/
+# 本地环境与会话产物（2026-10-23 工作区清理）
+.claude/
+.superpowers/
+agent.env.bak-*
+debug-output/
+demo-apps/aisecgw-demo/test-cases.xlsx
+scratch/
+scout/
+
+# PageMiner/RouteCoder 生成的 page entity 产物（非提交物）
+agent-generated/
